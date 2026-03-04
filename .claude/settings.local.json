@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls /Users/truongkiet/Desktop/Personal-Project/bot-ai/dev-bot/.env*)",
+      "Bash(xargs ls -lS)",
+      "Bash(nest --version)",
+      "Bash(npm run build)"
+    ]
+  }
+}
