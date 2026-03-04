@@ -26,6 +26,19 @@ export class TelegramUpdate {
     await this.telegramService.handleSearch(ctx, keyword);
   }
 
+  @Command('path')
+  async onPath(@Ctx() ctx: BotContext): Promise<void> {
+    const text = (ctx.message as any)?.text ?? '';
+    const path = text.replace(/^\/path\s*/i, '').trim();
+
+    if (!path) {
+      await ctx.reply('Usage: /path <absolute path to project>');
+      return;
+    }
+
+    await this.telegramService.handleSetPath(ctx, path);
+  }
+
   @Command('task')
   async onTask(@Ctx() ctx: BotContext): Promise<void> {
     const text = (ctx.message as any)?.text ?? '';

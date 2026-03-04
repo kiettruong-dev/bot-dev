@@ -9,8 +9,8 @@ export async function requireProjectMiddleware(
   const text: string = (ctx as any).message?.text ?? '';
   const isGuarded = GUARDED_COMMANDS.some((cmd) => text.startsWith(cmd));
 
-  if (isGuarded && !ctx.session?.activeRepo) {
-    await ctx.reply('⚠️ No repository selected. Use /search <keyword> to find one first.');
+  if (isGuarded && !ctx.session?.activeRepo && !ctx.session?.projectPath) {
+    await ctx.reply('⚠️ No project set. Use /search <keyword> to find a GitLab repo, or /path <dir> to set a local project.');
     return;
   }
 

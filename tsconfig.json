@@ -19,5 +19,5 @@
     "noFallthroughCasesInSwitch": false
   },
   "include": ["src/**/*"],
-  "exclude": ["workspace", "dist"]
+  "exclude": ["workspaces", "dist"]
 }

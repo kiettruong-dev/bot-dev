@@ -91,6 +91,15 @@ export class RepoService {
     });
   }
 
+  async isGitRepo(projectPath: string): Promise<boolean> {
+    try {
+      await execAsync('git rev-parse --git-dir', { cwd: projectPath });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async hasChanges(projectPath: string): Promise<boolean> {
     const { stdout } = await execAsync('git status --porcelain', { cwd: projectPath });
     return stdout.trim().length > 0;
@@ -104,8 +113,12 @@ export class RepoService {
     await execAsync(`git add . && git commit -m "${message}"`, { cwd: projectPath });
   }
 
+  async gitRenameBranch(projectPath: string, oldName: string, newName: string): Promise<void> {
+    await execAsync(`git branch -m "${oldName}" "${newName}"`, { cwd: projectPath });
+  }
+
   async gitPush(projectPath: string, branchName: string): Promise<void> {
-    await execAsync(`git push origin "${branchName}"`, { cwd: projectPath });
+    await execAsync(`git push -u origin "${branchName}"`, { cwd: projectPath });
   }
 
   gitCommit(projectPath: string, message: string): Promise<void> {
