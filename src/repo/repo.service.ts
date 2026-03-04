@@ -11,6 +11,18 @@ const TIMEOUT_MS = 10 * 60 * 1000;
 @Injectable()
 export class RepoService {
   private readonly logger = new Logger(RepoService.name);
+  private runningProcess: ReturnType<typeof spawn> | null = null;
+
+  cancelTask(): boolean {
+    if (!this.runningProcess) return false;
+    this.runningProcess.kill('SIGKILL');
+    this.runningProcess = null;
+    return true;
+  }
+
+  isRunning(): boolean {
+    return this.runningProcess !== null;
+  }
 
   runClaude(prompt: string, projectPath: string): Promise<string> {
     return new Promise((resolve, reject) => {
@@ -37,8 +49,11 @@ export class RepoService {
         },
       );
 
+      this.runningProcess = child;
+
       const timeout = setTimeout(() => {
         child.kill('SIGKILL');
+        this.runningProcess = null;
         reject(new Error('Timeout: Claude did not respond within 10 minutes'));
       }, TIMEOUT_MS);
 
@@ -72,6 +87,7 @@ export class RepoService {
 
       child.on('close', (code: number | null) => {
         clearTimeout(timeout);
+        this.runningProcess = null;
 
         if (lineBuffer.trim()) {
           try {

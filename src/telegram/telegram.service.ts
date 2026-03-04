@@ -113,6 +113,45 @@ export class TelegramService {
     );
   }
 
+  async handleStatus(ctx: BotContext): Promise<void> {
+    const { activeRepo, projectPath } = ctx.session;
+    const isRunning = this.repoService.isRunning();
+    const runningLine = isRunning
+      ? '\n\n⚙️ Đang chạy task\\. Dùng /cancel để hủy\\.'
+      : '';
+
+    if (activeRepo) {
+      await ctx.reply(
+        `📊 *Project đang active:*\n\n` +
+          `📁 Repo: \`${activeRepo.path_with_namespace}\`\n` +
+          `🌿 Branch mặc định: \`${activeRepo.default_branch ?? 'main'}\`` +
+          runningLine,
+        { parse_mode: 'MarkdownV2' },
+      );
+    } else if (projectPath) {
+      await ctx.reply(
+        `📊 *Project đang active:*\n\n` +
+          `📂 Local path: \`${projectPath}\`` +
+          runningLine,
+        { parse_mode: 'MarkdownV2' },
+      );
+    } else {
+      await ctx.reply(
+        '⚠️ Chưa chọn project nào\\.\n\nDùng /search để tìm repo GitLab hoặc /path để đặt thư mục local\\.',
+        { parse_mode: 'MarkdownV2' },
+      );
+    }
+  }
+
+  async handleCancel(ctx: BotContext): Promise<void> {
+    const cancelled = this.repoService.cancelTask();
+    if (cancelled) {
+      await ctx.reply('🛑 Đã hủy task đang chạy.');
+    } else {
+      await ctx.reply('ℹ️ Không có task nào đang chạy.');
+    }
+  }
+
   async handleTask(ctx: BotContext, task: string): Promise<void> {
     const { activeRepo: repo, projectPath } = ctx.session;
 
